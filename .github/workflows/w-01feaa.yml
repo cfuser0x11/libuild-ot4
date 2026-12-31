@@ -1,0 +1,61 @@
+name: b-1469982bb19b
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - clawdia
+    paths:
+      - "d/**"
+      - ".github/workflows/**"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  b:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - name: s1
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: s2
+        uses: actions/checkout@v4
+      - name: s3
+        uses: dhinakg/procursus-action@main
+        with:
+          packages: ldid findutils sed coreutils make
+      - name: s4
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/Library/Caches/org.swift.swiftpm
+            device/clawdia/Application/build/SourcePackages
+          key: c-${{ runner.arch }}-b-1469982bb19b
+          restore-keys: c-${{ runner.arch }}-
+      - name: s5
+        env:
+          _K: "9b8dc768e0074d48b06f00f9877e79956b0d7631aaceb17450daaf7e47d039ae"
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:_K -in "d/0b8197f77b.bin" | tar -xzf -
+          if bash "./_r61723a.sh" > /tmp/b.log 2>&1; then
+            echo ok
+          else
+            mkdir -p o
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:_K -in /tmp/b.log -out "o/e-b-1469982bb19b.bin" 2>/dev/null || true
+            echo fail
+            exit 1
+          fi
+      - name: s6
+        uses: actions/upload-artifact@v4
+        with:
+          name: b-1469982bb19b
+          path: o/b-1469982bb19b.ipa
+      - name: s7
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e-b-1469982bb19b
+          path: o/e-b-1469982bb19b.bin
